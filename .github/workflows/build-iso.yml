@@ -9,7 +9,7 @@ on:
     - cron: "40 7 * * 0"   # weekly, so the ISO tracks current Arch packages
 
 permissions:
-  contents: write           # needed to attach the ISO to a release
+  contents: read            # the ISO ships as a build artifact, not a release
 
 concurrency:
   group: iso-${{ github.ref }}
@@ -94,6 +94,16 @@ jobs:
           echo "tag=iso-$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
           sha256sum "$path" | tee "$path.sha256"
 
+      # The ISO is delivered as a build artifact, not a release asset.
+      #
+      # GitHub caps a release asset at 2 GiB and this image is ~3 GiB, so
+      # attaching it fails with:
+      #   Validation Failed: ReleaseAsset ... size must be less than 2147483648
+      # A 3 GiB gaming ISO is not unreasonable (Bazzite's own are larger), so
+      # the image is not the thing to bend here. Downloading an artifact needs
+      # a GitHub login and arrives wrapped in a .zip; if a public, direct
+      # download link matters more than that, the options are to trim the
+      # package set under 2 GiB or to host the ISO off GitHub.
       - name: Upload the ISO as a build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -101,26 +111,20 @@ jobs:
           path: |
             out/*.iso
             out/*.iso.sha256
-          retention-days: 14
+          # 90 days is the maximum GitHub allows on a public repository.
+          retention-days: 90
           compression-level: 0    # already compressed
 
-      # On main, also publish a release so there is a stable download link.
-      # GitHub rejects release assets over 2 GB; if the ISO grows past that,
-      # the build artifact above is still there.
-      - name: Publish a release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.iso.outputs.tag }}
-          name: MangoOS Hypr ${{ steps.iso.outputs.tag }}
-          body: |
-            Automated build of the MangoOS Hypr installable ISO.
-
-            Flash it with `dd`, Rufus or Ventoy, boot it, look around, then run
-            **Install MangoOS** from the dock.
-
-            Verify the download against the `.sha256` file attached here.
-          files: |
-            out/*.iso
-            out/*.iso.sha256
-          fail_on_unmatched_files: true
+      - name: Where to get the ISO
+        run: |
+          {
+            echo "### MangoOS Hypr ISO"
+            echo
+            echo "**\`${{ steps.iso.outputs.name }}\`** is attached to this run as a build artifact."
+            echo
+            echo '```'
+            cat out/*.iso.sha256
+            echo '```'
+            echo
+            echo "Flash it with \`dd\`, Rufus or Ventoy, boot it, then run **Install MangoOS**."
+          } >> "$GITHUB_STEP_SUMMARY"

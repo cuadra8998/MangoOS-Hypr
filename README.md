@@ -121,7 +121,9 @@ all of which this gets from Arch.
 ## Building
 
 You do not build this locally on Windows. Push to GitHub and the workflow in
-`.github/workflows/build-iso.yml` produces the ISO as a release artifact.
+`.github/workflows/build-iso.yml` builds the ISO and attaches it to the run as
+a build artifact (~3 GiB, which is past GitHub's 2 GiB limit for release
+assets — see the comment in that workflow).
 
 On a Linux box, the same thing runs as:
 
