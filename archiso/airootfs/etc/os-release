@@ -1,0 +1,11 @@
+NAME="MangoOS Hypr"
+PRETTY_NAME="MangoOS Hypr"
+ID=mangoos
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="0;38;2;255;149;0"
+HOME_URL="https://github.com/cuadra8998/MangoOS"
+DOCUMENTATION_URL="https://github.com/cuadra8998/MangoOS"
+SUPPORT_URL="https://github.com/cuadra8998/MangoOS/issues"
+BUG_REPORT_URL="https://github.com/cuadra8998/MangoOS/issues"
+LOGO=mangoos

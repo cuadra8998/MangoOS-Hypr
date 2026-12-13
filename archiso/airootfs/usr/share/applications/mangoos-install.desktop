@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install MangoOS
+GenericName=System Installer
+Comment=Install MangoOS Hypr to this computer
+Exec=/usr/local/bin/mangoos-install
+Icon=mangoos
+Terminal=false
+Categories=System;Settings;
+Keywords=install;installer;calamares;

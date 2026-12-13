@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+#
+# Everything about the MangoOS look that is desktop-agnostic, from both
+# upstreams:
+#
+#   macOS Tahoe Liquid KDE (GPL-3.0)  icons, cursors, fonts, wallpapers,
+#     https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+#                                     sounds, the Kvantum theme, the GTK theme
+#                                     and the Control Center glyph set
+#   MangoOS (GPL-3.0)                 the Plymouth boot theme, startup chime,
+#     https://github.com/cuadra8998/MangoOS
+#                                     logo and terminal branding
+#
+# Deliberately NOT installed, because nothing outside Plasma reads them:
+# aurorae, plasma-theme, look-and-feel, layouts, plasma-desktop, kwin-effects,
+# kwin-scripts, kconf_update, plasma-env, plasmoids, lockscreen, menu-style.
+pkgname=mangoos-theme
+pkgver=r1
+pkgrel=1
+pkgdesc="The MangoOS look: icons, cursors, fonts, wallpapers, sounds, boot splash and chime"
+arch=('any')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=('kvantum' 'plymouth')
+makedepends=('git')
+# Keep this in sync with TAHOE_COMMIT in MangoOS's Containerfile.
+_tahoe_commit=3875c00f5403916d7ea1b032335d119d72c42f10
+source=(
+    "mangoos::git+https://github.com/cuadra8998/MangoOS.git#branch=main"
+    "tahoe::git+https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde.git#commit=${_tahoe_commit}"
+)
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "$srcdir/mangoos"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+    local tahoe="$srcdir/tahoe/src/offline"
+    local mango="$srcdir/mangoos/desktop"
+    local share="$pkgdir/usr/share"
+
+    # --- Tahoe's desktop-agnostic assets ---------------------------------
+    install -d "$share/icons" "$share/fonts" "$share/sounds" \
+               "$share/Kvantum" "$share/themes" "$share/mangoos/wallpapers"
+
+    [[ -d "$tahoe/icons" ]]     && cp -r "$tahoe/icons/."     "$share/icons/"
+    [[ -d "$tahoe/cursors" ]]   && cp -r "$tahoe/cursors/."   "$share/icons/"
+    [[ -d "$tahoe/fonts" ]]     && cp -r "$tahoe/fonts/."     "$share/fonts/"
+    [[ -d "$tahoe/sounds" ]]    && cp -r "$tahoe/sounds/."    "$share/sounds/"
+    [[ -d "$tahoe/kvantum" ]]   && cp -r "$tahoe/kvantum/."   "$share/Kvantum/"
+    [[ -d "$tahoe/gtk" ]]       && cp -r "$tahoe/gtk/."       "$share/themes/"
+    [[ -d "$tahoe/wallpapers" ]] && cp -r "$tahoe/wallpapers/." "$share/mangoos/wallpapers/"
+
+    # The Control Center glyphs. Tahoe keeps them inside the plasmoid as
+    # mttkde-control-<name>.svg; the Quickshell shell looks them up as
+    # control-<name>.svg, so flatten and rename them here.
+    install -d "$share/mangoos/symbols"
+    local symbols="$tahoe/plasmoids/org.kde.mac-tahoe-liquid-kde.controlcenter/contents/ui/symbols"
+    if [[ -d "$symbols" ]]; then
+        local f
+        for f in "$symbols"/mttkde-control-*.svg; do
+            [[ -e "$f" ]] || continue
+            install -Dm644 "$f" \
+                "$share/mangoos/symbols/$(basename "$f" | sed 's/^mttkde-//')"
+        done
+    fi
+
+    # A default wallpaper the lock screen can always find.
+    local first
+    first=$(find "$share/mangoos/wallpapers" -type f \
+                 \( -name '*.jpg' -o -name '*.png' -o -name '*.jxl' \) \
+                 | sort | head -n1)
+    if [[ -n "$first" ]]; then
+        ln -sf "${first#$pkgdir}" "$share/mangoos/wallpapers/mangoos-default.jpg"
+    fi
+
+    # --- MangoOS's own branding -------------------------------------------
+    install -Dm644 "$mango/branding/mangoos-logo.svg" \
+        "$share/mangoos/branding/mangoos-logo.svg"
+
+    # Plymouth boot splash: a plain script theme, portable as-is.
+    if [[ -d "$mango/plymouth/MangoOS" ]]; then
+        install -d "$share/plymouth/themes/MangoOS"
+        cp -r "$mango/plymouth/MangoOS/." "$share/plymouth/themes/MangoOS/"
+    fi
+
+    # Startup chime, with its systemd unit.
+    install -Dm644 "$mango/startup-chime/startup-chime.wav" \
+        "$share/mangoos/sounds/startup-chime.wav"
+    install -Dm755 "$mango/startup-chime/mangoos-startup-chime" \
+        "$pkgdir/usr/lib/mangoos/mangoos-startup-chime"
+    install -Dm644 "$mango/startup-chime/mangoos-startup-chime.service" \
+        "$pkgdir/usr/lib/systemd/system/mangoos-startup-chime.service"
+
+    # Terminal greeting: fastfetch config, the logo and the MOTD.
+    install -Dm644 "$mango/terminal/fastfetch.jsonc" \
+        "$share/mangoos/terminal/fastfetch.jsonc"
+    install -Dm644 "$mango/terminal/mangoos-logo.txt" \
+        "$share/mangoos/terminal/mangoos-logo.txt"
+    install -Dm755 "$mango/terminal/mangoos-fastfetch.sh" \
+        "$pkgdir/etc/profile.d/zz-mangoos-fastfetch.sh"
+    install -Dm755 "$mango/terminal/mangoos-motd" \
+        "$pkgdir/usr/lib/mangoos/mangoos-motd"
+}

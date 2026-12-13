@@ -1,0 +1,173 @@
+# MangoOS Hypr package set.
+# Overlays releng's list; this file replaces it wholesale, so the live-medium
+# essentials from releng are repeated here.
+
+### Live medium essentials (from releng) ###
+amd-ucode
+arch-install-scripts
+archinstall
+b43-fwcutter
+base
+bind
+btrfs-progs
+dosfstools
+e2fsprogs
+efibootmgr
+exfatprogs
+f2fs-tools
+gpart
+gptfdisk
+hdparm
+intel-ucode
+iwd
+linux-firmware
+lsscsi
+lvm2
+mdadm
+memtest86+-efi
+mtools
+nfs-utils
+nvme-cli
+open-iscsi
+openssh
+nano
+parted
+rsync
+sdparm
+sg3_utils
+smartmontools
+sudo
+syslinux
+systemd-resolvconf
+testdisk
+usb_modeswitch
+usbutils
+wireless-regdb
+wpa_supplicant
+xfsprogs
+
+### Kernel: low-latency scheduling for games ###
+linux-zen
+linux-zen-headers
+mkinitcpio
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
+
+### Graphics ###
+mesa
+lib32-mesa
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-intel
+lib32-vulkan-intel
+vulkan-nouveau
+lib32-vulkan-nouveau
+nvidia-dkms
+nvidia-utils
+lib32-nvidia-utils
+libva-mesa-driver
+lib32-libva-mesa-driver
+mesa-utils
+vulkan-tools
+
+### Hyprland session ###
+hyprland
+hyprlock
+hypridle
+hyprpaper
+hyprpicker
+hyprcursor
+hyprsunset
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xorg-xwayland
+polkit-kde-agent
+qt5-wayland
+qt6-wayland
+wl-clipboard
+cliphist
+grim
+slurp
+brightnessctl
+playerctl
+
+### Shell (menu bar, Control Center, Launchpad) ###
+quickshell
+qt6-declarative
+qt6-svg
+qt6-multimedia
+qt6-5compat
+kirigami
+networkmanager
+network-manager-applet
+bluez
+bluez-utils
+upower
+power-profiles-daemon
+mako
+
+### Audio ###
+pipewire
+lib32-pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+lib32-pipewire-jack
+wireplumber
+
+### Gaming ###
+steam
+gamescope
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+wine
+wine-mono
+wine-gecko
+winetricks
+lutris
+vkd3d
+lib32-vkd3d
+
+### Look: Qt/GTK theming the Tahoe assets plug into ###
+kvantum
+kvantum-qt5
+qt5ct
+qt6ct
+nwg-look
+gtk3
+gtk4
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
+fontconfig
+
+### Login and install ###
+sddm
+# calamares is an AUR package (see aur-packages.txt). If its build fails the
+# ISO still installs via archinstall, which is in the official repos above.
+calamares
+
+### MangoOS's own packages (built by scripts/build-packages.sh) ###
+mangoos-theme
+mangoos-hypr-taskmodel
+mangoos-dock
+mangoos-finder
+mangoos-system-settings
+mangoos-shell
+mangoos-hypr-session
+
+### Boot splash ###
+plymouth
+
+### Everyday ###
+firefox
+kitty
+nautilus
+fastfetch
+htop
+btop
+git

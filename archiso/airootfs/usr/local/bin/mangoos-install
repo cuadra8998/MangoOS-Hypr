@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Install MangoOS Hypr to disk.
+#
+# Calamares does the actual work. This wrapper exists to clean up after it:
+# the live ISO has a passwordless `liveuser` and an SDDM autologin, and neither
+# belongs on the installed system.
+set -euo pipefail
+
+if [[ ! -w / && $EUID -ne 0 ]]; then
+    exec sudo -E "$0" "$@"
+fi
+
+if command -v calamares >/dev/null; then
+    calamares "$@"
+elif command -v archinstall >/dev/null; then
+    echo "Calamares is not on this ISO; falling back to archinstall." >&2
+    archinstall "$@"
+else
+    echo "No installer found on this ISO." >&2
+    exit 1
+fi
+
+# Calamares reports success by exiting 0; only then is there a target to fix.
+# It mounts the new root at /tmp/calamares-root-* while installing, but by the
+# time it exits the mount is gone — so the cleanup is written for the common
+# case of the target still being reachable, and skipped otherwise.
+target=""
+for candidate in /tmp/calamares-root-*; do
+    [[ -d "$candidate/etc" ]] && target="$candidate" && break
+done
+
+if [[ -z "$target" ]]; then
+    cat <<'EOF'
+
+Install finished. One manual step, because the installed system was already
+unmounted: after your first boot, remove the live-session leftovers.
+
+  sudo rm -f /etc/sudoers.d/10-mangoos-live
+  sudo rm -f /etc/sysusers.d/mangoos-live.conf
+  sudo rm -f /etc/tmpfiles.d/mangoos-live.conf
+  sudo sed -i '/^\[Autologin\]/,/^$/d' /etc/sddm.conf.d/10-mangoos.conf
+  sudo userdel -r liveuser
+
+EOF
+    exit 0
+fi
+
+echo "==> Removing the live session's user and autologin from $target"
+rm -f "$target/etc/sudoers.d/10-mangoos-live" \
+      "$target/etc/sysusers.d/mangoos-live.conf" \
+      "$target/etc/tmpfiles.d/mangoos-live.conf"
+# Drop only the [Autologin] block; the rest of the file is the real config.
+if [[ -f "$target/etc/sddm.conf.d/10-mangoos.conf" ]]; then
+    sed -i '/^\[Autologin\]/,/^$/d' "$target/etc/sddm.conf.d/10-mangoos.conf"
+fi
+rm -rf "$target/home/liveuser"
+
+echo "==> Done. Reboot into MangoOS."

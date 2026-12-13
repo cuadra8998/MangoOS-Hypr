@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+#
+# MangoOS's Finder: the file manager and the desktop-icon layer. Plain Qt6 +
+# KF6 with org.kde.layershell, which Hyprland supports, so this is the
+# cleanest of the three ports — it builds unmodified.
+pkgname=mangoos-finder
+pkgver=r1
+pkgrel=1
+pkgdesc="Finder for MangoOS, on Hyprland"
+arch=('x86_64')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=(
+    'qt6-base' 'qt6-declarative' 'qt6-svg'
+    'kio' 'kcoreaddons' 'kservice' 'solid' 'kirigami'
+    'layer-shell-qt'
+    'mangoos-hypr-taskmodel'
+)
+makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'git')
+source=("mangoos::git+https://github.com/cuadra8998/MangoOS.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/mangoos"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cmake -S "$srcdir/mangoos/apps/finder" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+
+    # Started from hyprland.conf, not by XDG autostart.
+    rm -f "$pkgdir/etc/xdg/autostart/mangoos-finder-autostart.desktop" \
+          "$pkgdir/etc/xdg/autostart/mangoos-finder.desktop"
+}

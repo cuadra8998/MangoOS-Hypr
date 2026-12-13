@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MangoOS
+Comment=The mac look, better gaming
+Exec=Hyprland
+Type=Application
+DesktopNames=Hyprland;MangoOS
+Keywords=tiling;wayland;hyprland;mangoos;

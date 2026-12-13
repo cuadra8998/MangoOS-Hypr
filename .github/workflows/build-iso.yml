@@ -1,0 +1,126 @@
+name: Build MangoOS Hypr ISO
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+  schedule:
+    - cron: "40 7 * * 0"   # weekly, so the ISO tracks current Arch packages
+
+permissions:
+  contents: write           # needed to attach the ISO to a release
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Stage 1: build our own packages (and the AUR ones) into a pacman repo.
+  # Separate from the ISO job because makepkg must not run as root, while
+  # mkarchiso must.
+  packages:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh pacman
+        run: |
+          pacman-key --init
+          pacman -Syu --noconfirm --needed git cmake ninja extra-cmake-modules \
+              qt6-base qt6-declarative kservice sudo
+
+      - name: Enable multilib
+        run: |
+          printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+          pacman -Sy --noconfirm
+
+      - name: Build packages
+        run: ./scripts/build-packages.sh
+
+      - name: Upload the repo
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangoos-repo
+          path: out/repo
+          retention-days: 7
+
+  # Stage 2: mkarchiso, which needs root and loop devices.
+  iso:
+    needs: packages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space (a desktop ISO plus its work dir is large)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Download the package repo
+        uses: actions/download-artifact@v4
+        with:
+          name: mangoos-repo
+          path: out/repo
+
+      - name: Build the ISO
+        run: |
+          # Run on the host rather than in a `container:` so that /dev and loop
+          # devices behave; archiso needs both.
+          docker run --rm --privileged \
+            -v "$PWD:/work" -w /work \
+            archlinux:base-devel bash -eo pipefail -c '
+              pacman-key --init
+              printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
+              pacman -Syu --noconfirm --needed archiso
+              ./scripts/build-iso.sh
+            '
+
+      - name: Name the ISO
+        id: iso
+        run: |
+          path="$(ls out/*.iso | head -n1)"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$path")" >> "$GITHUB_OUTPUT"
+          echo "tag=iso-$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
+          sha256sum "$path" | tee "$path.sha256"
+
+      - name: Upload the ISO as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.iso.outputs.name }}
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          retention-days: 14
+          compression-level: 0    # already compressed
+
+      # On main, also publish a release so there is a stable download link.
+      # GitHub rejects release assets over 2 GB; if the ISO grows past that,
+      # the build artifact above is still there.
+      - name: Publish a release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.iso.outputs.tag }}
+          name: MangoOS Hypr ${{ steps.iso.outputs.tag }}
+          body: |
+            Automated build of the MangoOS Hypr installable ISO.
+
+            Flash it with `dd`, Rufus or Ventoy, boot it, look around, then run
+            **Install MangoOS** from the dock.
+
+            Verify the download against the `.sha256` file attached here.
+          files: |
+            out/*.iso
+            out/*.iso.sha256
+          fail_on_unmatched_files: true

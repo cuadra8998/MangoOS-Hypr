@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+#
+# The Quickshell shell: menu bar, Control Center, Launchpad. Ported from the
+# Tahoe plasmoids — see shell/Theme.qml for the provenance notice.
+pkgname=mangoos-shell
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="The MangoOS menu bar, Control Center and Launchpad, in Quickshell"
+arch=('any')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=(
+    'quickshell'
+    'qt6-declarative' 'qt6-svg' 'qt6-multimedia'
+    'networkmanager' 'bluez-utils' 'upower' 'brightnessctl'
+    'mangoos-theme'
+)
+source=()
+
+package() {
+    # Quickshell looks for configs under $XDG_CONFIG_DIRS/quickshell/<name>,
+    # so an /etc path makes the shell available to every user without copying
+    # it into each home directory.
+    install -d "$pkgdir/etc/xdg/quickshell/mangoos"
+    install -Dm644 "$startdir/../../shell/"*.qml \
+        -t "$pkgdir/etc/xdg/quickshell/mangoos/"
+    install -Dm644 "$startdir/../../shell/qmldir" \
+        "$pkgdir/etc/xdg/quickshell/mangoos/qmldir"
+}

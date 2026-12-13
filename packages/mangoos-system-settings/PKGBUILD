@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+#
+# MangoOS's System Settings. The app itself is plain Qt6 + KF6 and builds
+# fine, but be aware of what it can and cannot do off Plasma:
+#
+#   Work as-is   About, Appearance, Wallpaper, Sound, Users & Groups, Date &
+#                Time, Network, Wi-Fi, Bluetooth, Battery, Firewall, Privacy,
+#                Sharing, Storage, Software Update — these talk to systemd,
+#                NetworkManager, BlueZ, UPower and PipeWire directly.
+#   Need rework  Displays, Keyboard, Mouse, Trackpad, Focus, Lock Screen,
+#                Dock, Menu Bar — these read and write Plasma's config files
+#                (kwinrc, kscreenlockerrc, plasma-org.kde.plasma.desktop-
+#                appletsrc) or embed Plasma KCMs. On Hyprland the equivalent
+#                settings live in ~/.config/hypr/*.conf, so each of these
+#                pages needs a Hyprland backend.
+#
+# Tracked in the README under "Needs rewriting".
+pkgname=mangoos-system-settings
+pkgver=r1
+pkgrel=1
+pkgdesc="System Settings for MangoOS, on Hyprland"
+arch=('x86_64')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=(
+    'qt6-base' 'qt6-declarative' 'qt6-svg'
+    'kcmutils' 'kcoreaddons' 'ki18n' 'kconfig' 'kirigami'
+    'networkmanager' 'bluez' 'upower' 'power-profiles-daemon'
+    'mangoos-hypr-taskmodel'
+)
+makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'git' 'libxcrypt')
+source=("mangoos::git+https://github.com/cuadra8998/MangoOS.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/mangoos"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cmake -S "$srcdir/mangoos/apps/system-settings" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

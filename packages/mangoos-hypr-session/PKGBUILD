@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+#
+# The session itself: Hyprland's config, the lock screen, the wallpaper
+# daemon, the Wayland session entry SDDM offers, the Qt/GTK theme defaults
+# that pick up mangoos-theme's assets, and the gamemode hooks that drop blur
+# while a game runs.
+#
+# Shipping these as a package rather than only in the ISO's /etc/skel means an
+# installed system keeps getting them on update, and a user who nukes their
+# ~/.config can restore from /etc/skel.
+pkgname=mangoos-hypr-session
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="The MangoOS Hyprland session: config, lock screen, theming and gaming hooks"
+arch=('any')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=(
+    'hyprland' 'hyprlock' 'hypridle' 'hyprpaper'
+    'qt6ct' 'kvantum' 'mako'
+    'mangoos-theme' 'mangoos-shell'
+)
+optdepends=(
+    'gamemode: drops blur and animations while a game runs'
+    'gamescope: micro-compositor for games that want their own scaling'
+    'mangohud: in-game performance overlay'
+)
+backup=(
+    'etc/gamemode.ini'
+    'etc/sddm.conf.d/10-mangoos.conf'
+)
+source=()
+
+package() {
+    local root="$startdir/../../archiso/airootfs"
+
+    # --- Per-user defaults ------------------------------------------------
+    install -d "$pkgdir/etc/skel/.config/hypr"
+    install -Dm644 "$root/etc/skel/.config/hypr/hyprland.conf" \
+        "$pkgdir/etc/skel/.config/hypr/hyprland.conf"
+    install -Dm644 "$root/etc/skel/.config/hypr/hyprlock.conf" \
+        "$pkgdir/etc/skel/.config/hypr/hyprlock.conf"
+    install -Dm644 "$root/etc/skel/.config/hypr/hypridle.conf" \
+        "$pkgdir/etc/skel/.config/hypr/hypridle.conf"
+
+    install -Dm644 "$root/etc/skel/.config/hypr/hyprpaper.conf" \
+        "$pkgdir/etc/skel/.config/hypr/hyprpaper.conf"
+    install -Dm644 "$root/etc/skel/.config/qt6ct/qt6ct.conf" \
+        "$pkgdir/etc/skel/.config/qt6ct/qt6ct.conf"
+    install -Dm644 "$root/etc/skel/.config/Kvantum/kvantum.kvconfig" \
+        "$pkgdir/etc/skel/.config/Kvantum/kvantum.kvconfig"
+    install -Dm644 "$root/etc/skel/.config/gtk-3.0/settings.ini" \
+        "$pkgdir/etc/skel/.config/gtk-3.0/settings.ini"
+
+    # --- The session SDDM offers -------------------------------------------
+    install -Dm644 "$root/usr/share/wayland-sessions/mangoos.desktop" \
+        "$pkgdir/usr/share/wayland-sessions/mangoos.desktop"
+    install -Dm644 "$root/etc/sddm.conf.d/10-mangoos.conf" \
+        "$pkgdir/etc/sddm.conf.d/10-mangoos.conf"
+
+    # --- Gaming ------------------------------------------------------------
+    install -Dm755 "$root/usr/local/bin/mangoos-gamemode-blur" \
+        "$pkgdir/usr/bin/mangoos-gamemode-blur"
+    install -Dm644 "$root/etc/gamemode.ini" "$pkgdir/etc/gamemode.ini"
+}

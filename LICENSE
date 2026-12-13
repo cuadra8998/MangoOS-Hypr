@@ -1,0 +1,31 @@
+MangoOS Hypr is licensed under the GNU General Public License, version 3 or
+(at your option) any later version.
+
+It must be: it contains and derives from two GPL-3.0 works —
+
+  * macOS Tahoe Liquid KDE, by Lester Cordero Murillo
+    https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+    The visual identity, the plasmoid QML that shell/ is ported from, and the
+    icon, cursor, Kvantum, GTK, font, sound and wallpaper assets that
+    packages/mangoos-theme installs.
+
+  * MangoOS, by cuadra8998
+    https://github.com/cuadra8998/MangoOS
+    The dock, Finder and System Settings applications, the Plymouth theme, the
+    startup chime and the terminal branding.
+
+Porting QML from Plasma to Quickshell, or reimplementing a component's API
+against a different compositor, produces a derivative work. The per-file
+SPDX-License-Identifier and provenance headers record that; do not remove them.
+
+----
+
+ACTION REQUIRED: this file is a summary, not the licence.
+
+Add the full GPL-3.0 text here before publishing the repository. Fetch it from
+the canonical source:
+
+    curl -o LICENSE https://www.gnu.org/licenses/gpl-3.0.txt
+
+then re-add the attribution above as a separate NOTICE file, which is the
+conventional layout.

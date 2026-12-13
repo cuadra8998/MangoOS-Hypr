@@ -1,0 +1,10 @@
+# Build output: the package repo and the ISO.
+/out/
+
+# makepkg's working directories. It creates these inside each PKGBUILD's own
+# directory at build time — which is why no tracked source lives there; the
+# C++ for mangoos-hypr-taskmodel is at /taskmodel instead.
+/packages/*/src/
+/packages/*/pkg/
+/packages/*/*.pkg.tar.*
+/packages/*/*.src.tar.*

@@ -1,0 +1,5 @@
+; Kvantum picks up the Tahoe theme that mangoos-theme installs into
+; /usr/share/Kvantum. If the theme directory is named differently in a newer
+; Tahoe release, this is the one line to change.
+[General]
+theme=MacTahoeLiquidDark

@@ -1,0 +1,9 @@
+# AUR packages built into the local repo by scripts/build-packages.sh.
+# Only official-repo dependencies are resolved automatically; if one of these
+# grows an AUR dependency, add that dependency ABOVE it here.
+#
+# A failure here is not fatal: build-iso.sh drops whatever still cannot be
+# resolved, and the ISO keeps archinstall as a working fallback installer.
+
+# Graphical installer for the live session.
+calamares

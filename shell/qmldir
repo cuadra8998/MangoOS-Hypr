@@ -1,0 +1,8 @@
+singleton Theme 1.0 Theme.qml
+Bar 1.0 Bar.qml
+ControlCenter 1.0 ControlCenter.qml
+Launchpad 1.0 Launchpad.qml
+GlassSurface 1.0 GlassSurface.qml
+PanelButton 1.0 PanelButton.qml
+MangoMenu 1.0 MangoMenu.qml
+CapsuleSlider 1.0 CapsuleSlider.qml

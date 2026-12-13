@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Turn Hyprland's blur off while a game runs, and back on afterwards.
+#
+# Wired up from gamemode's hooks (see /etc/gamemode.ini):
+#   start=/usr/local/bin/mangoos-gamemode-blur off
+#   end=/usr/local/bin/mangoos-gamemode-blur on
+#
+# Blur is the expensive part of the Liquid Glass look. A fullscreen game
+# already gets `noblur` from the window rules, but panels, popovers and any
+# windowed game keep paying for it — so drop it for the whole session instead.
+set -euo pipefail
+
+case "${1:-}" in
+    off)
+        hyprctl --batch "keyword decoration:blur:enabled false ; \
+                         keyword decoration:shadow:enabled false ; \
+                         keyword animations:enabled false"
+        ;;
+    on)
+        # Re-read the config rather than guessing the previous values back.
+        hyprctl reload
+        ;;
+    *)
+        echo "usage: ${0##*/} {off|on}" >&2
+        exit 2
+        ;;
+esac

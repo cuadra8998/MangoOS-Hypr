@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: MangoOS <https://github.com/cuadra8998/MangoOS>
+pkgname=mangoos-hypr-taskmodel
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Hyprland-backed drop-ins for the Plasma QML modules the MangoOS apps import"
+arch=('x86_64')
+url="https://github.com/cuadra8998/MangoOS"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'kservice')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja')
+# Built from taskmodel/ at the repo root, not fetched.
+#
+# The source deliberately does NOT live in this directory: makepkg creates and
+# (with --cleanbuild) deletes $srcdir inside the PKGBUILD's own directory, so
+# a `src/` here would be wiped on every build.
+source=()
+_src="$startdir/../../taskmodel"
+
+build() {
+    cmake -S "$_src" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

@@ -1,0 +1,5 @@
+# The live user needs passwordless sudo so the installer can run. sysusers
+# gives the account no password at all, so this is the only way in — and it is
+# why this file must not end up on an installed system: mangoos-install
+# deletes it as part of the install.
+liveuser ALL=(ALL:ALL) NOPASSWD: ALL
