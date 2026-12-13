@@ -52,6 +52,10 @@ jobs:
   iso:
     needs: packages
     runs-on: ubuntu-24.04
+    env:
+      # Secrets cannot be tested in a step's `if:`, so expose "is it set" here.
+      # Until SF_SSH_KEY exists the SourceForge step is skipped, not failed.
+      SF_ENABLED: ${{ secrets.SF_SSH_KEY != '' && vars.SF_USER != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -128,3 +132,44 @@ jobs:
             echo
             echo "Flash it with \`dd\`, Rufus or Ventoy, boot it, then run **Install MangoOS**."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Public, login-free download via SourceForge's mirror network.
+      #
+      # Needs, set once in the repository's settings:
+      #   secret   SF_SSH_KEY   private half of a key registered at
+      #                         https://sourceforge.net/auth/shell_services
+      #   variable SF_USER      your SourceForge username
+      #   variable SF_PROJECT   the project's unix name (default: mangoos-hypr)
+      #
+      # Uploads go over rsync/SSH because SourceForge's web form stops at
+      # about 477 MB. Each build lands in its own dated folder.
+      - name: Upload to SourceForge
+        if: env.SF_ENABLED == 'true' && github.ref == 'refs/heads/main'
+        env:
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_USER: ${{ vars.SF_USER }}
+          SF_PROJECT: ${{ vars.SF_PROJECT || 'mangoos-hypr' }}
+          SF_FOLDER: ${{ steps.iso.outputs.tag }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sourceforge
+          chmod 600 ~/.ssh/sourceforge
+          ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
+
+          dest="/home/frs/project/${SF_PROJECT}/${SF_FOLDER}/"
+          rsync -av --mkpath --progress \
+            -e "ssh -i $HOME/.ssh/sourceforge -o IdentitiesOnly=yes" \
+            out/*.iso out/*.iso.sha256 \
+            "${SF_USER}@frs.sourceforge.net:${dest}"
+
+          url="https://sourceforge.net/projects/${SF_PROJECT}/files/${SF_FOLDER}/"
+          {
+            echo
+            echo "**Public download:** ${url}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded to ${url}"
+
+      - name: Remove the SourceForge key
+        if: always() && env.SF_ENABLED == 'true'
+        run: rm -f ~/.ssh/sourceforge

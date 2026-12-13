@@ -125,6 +125,11 @@ You do not build this locally on Windows. Push to GitHub and the workflow in
 a build artifact (~3 GiB, which is past GitHub's 2 GiB limit for release
 assets — see the comment in that workflow).
 
+Builds on `main` are also uploaded to SourceForge for a public, login-free
+download, once the repository has an `SF_SSH_KEY` secret and an `SF_USER`
+variable (optionally `SF_PROJECT`, default `mangoos-hypr`). Without them that
+step is skipped, not failed.
+
 On a Linux box, the same thing runs as:
 
 ```bash
