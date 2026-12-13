@@ -15,6 +15,9 @@ WORK="${WORK:-/tmp/mangoos-iso-work}"
 PROFILE="${PROFILE:-/tmp/mangoos-profile}"
 OUT="${OUT:-$HERE/out}"
 REPO_DIR="${REPO_DIR:-$HERE/out/repo}"
+# The kernel package in archiso/packages.x86_64. The boot menus are rewritten
+# to it below, so changing kernels means changing both.
+KERNEL="${KERNEL:-linux-zen}"
 
 [[ $EUID -eq 0 ]] || { echo "build-iso.sh must run as root (mkarchiso needs it)." >&2; exit 1; }
 [[ -d "$RELENG" ]] || { echo "archiso is not installed ($RELENG missing)." >&2; exit 1; }
@@ -78,6 +81,27 @@ if ((${#missing[@]})); then
     done
 fi
 
+echo "==> Pointing the boot menus at the $KERNEL kernel"
+# releng boots the stock `linux` kernel; we ship $KERNEL instead. Its boot
+# entries name /boot/vmlinuz-linux and initramfs-linux.img, and systemd-boot
+# silently hides an entry whose kernel file is missing — which left a menu of
+# just memtest86+ and "Reboot into firmware". Rewrite the file names, and swap
+# releng's mkinitcpio preset for one that builds the archiso initramfs for
+# $KERNEL.
+find "$PROFILE/efiboot" "$PROFILE/syslinux" "$PROFILE/grub" -type f 2>/dev/null \
+    -exec sed -i -E "s#vmlinuz-linux([^-a-z]|\$)#vmlinuz-${KERNEL}\1#g; s#initramfs-linux\.img#initramfs-${KERNEL}.img#g" {} +
+presets="$PROFILE/airootfs/etc/mkinitcpio.d"
+if [[ -f "$presets/linux.preset" ]]; then
+    sed -e "s#vmlinuz-linux#vmlinuz-${KERNEL}#g; s#initramfs-linux\.img#initramfs-${KERNEL}.img#g" \
+        "$presets/linux.preset" >"$presets/${KERNEL}.preset"
+    rm "$presets/linux.preset"
+fi
+if grep -rqE 'vmlinuz-linux([^-a-z]|$)|initramfs-linux\.img' "$PROFILE/efiboot" "$PROFILE/syslinux" "$PROFILE/grub" "$presets" 2>/dev/null; then
+    echo "!! Boot configs still name the stock kernel:" >&2
+    grep -rnE 'vmlinuz-linux([^-a-z]|$)|initramfs-linux\.img' "$PROFILE/efiboot" "$PROFILE/syslinux" "$PROFILE/grub" "$presets" >&2
+    exit 1
+fi
+
 echo "==> Rebranding the boot menus"
 # releng's entries say "Arch Linux"; the ISO should say MangoOS. The configs
 # keep their %PLACEHOLDER% tokens, which mkarchiso substitutes.
@@ -88,6 +112,26 @@ echo "==> Running mkarchiso"
 mkdir -p "$OUT"
 rm -rf "$WORK"
 mkarchiso -v -r -w "$WORK" -o "$OUT" "$PROFILE"
+
+echo "==> Checking the ISO carries the kernel its menus boot"
+# A green build is not a bootable ISO: the last one built fine and had no
+# boot entry. Fail here instead of on someone's laptop.
+iso="$(ls -t "$OUT"/*.iso | head -n1)"
+listing="$(bsdtar -tf "$iso")"
+entries="$(mktemp -d)"
+bsdtar -xf "$iso" -C "$entries" loader/entries
+checked=0
+for conf in "$entries"/loader/entries/*archiso-linux*.conf; do
+    while read -r key path _; do
+        [[ "$key" == linux || "$key" == initrd ]] || continue
+        grep -qx "${path#/}" <<<"$listing" \
+            || { echo "!! $(basename "$conf") boots $path, which is not on the ISO" >&2; exit 1; }
+        checked=$((checked + 1))
+    done <"$conf"
+done
+rm -rf "$entries"
+((checked > 0)) || { echo "!! No live boot entry found on the ISO" >&2; exit 1; }
+echo "    every live boot entry's kernel and initramfs is on the ISO ($checked files)"
 
 echo
 echo "==> Done:"
