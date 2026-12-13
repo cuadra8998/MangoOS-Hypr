@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# A drop-in org.kde.taskmanager (and a stub org.kde.pipewire) for Hyprland,
-# so the MangoOS dock builds and runs without Plasma.
+# A drop-in org.kde.taskmanager, org.kde.pipewire and
+# org.kde.mac.tahoe.launcher for Hyprland, so the MangoOS dock, Finder and
+# System Settings build and run without Plasma or Tahoe.
 cmake_minimum_required(VERSION 3.20)
 
 project(mangoos-hypr-taskmodel VERSION 0.1.0 LANGUAGES CXX)
@@ -14,13 +15,28 @@ find_package(KF6Service REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-# Registered under Plasma's URI on purpose: the dock's `import
-# org.kde.taskmanager` then resolves here, and its QML needs no edits.
+include(GNUInstallDirs)
+set(QML_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/qt6/qml")
+
+# Qt generates <target>_qmltyperegistrations.cpp and includes each header that
+# declares a QML_ELEMENT. Which form it writes that include in — "src/foo.h"
+# or plain "foo.h" — varies by Qt version, so both the project root and src/
+# go on the include path. Without this the generated file compiles with no
+# declarations in scope and every registration fails to deduce its template
+# argument.
+set(_mangoos_includes
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+# Registered under Plasma's and Tahoe's own URIs on purpose: the apps'
+# `import org.kde.taskmanager` and `import org.kde.mac.tahoe.launcher` then
+# resolve here, and their QML needs no edits.
 qt_add_qml_module(mangoostaskmanager
     URI org.kde.taskmanager
     VERSION 1.0
     PLUGIN_TARGET mangoostaskmanager
-    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/org/kde/taskmanager
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/org/kde/taskmanager
     SOURCES
         src/hypripc.cpp
         src/hypripc.h
@@ -30,29 +46,26 @@ qt_add_qml_module(mangoostaskmanager
         src/desktopinfo.h
 )
 
-# The glass/input-mask component the dock, Finder and System Settings all
-# instantiate as Native.ControlGlass.
+target_include_directories(mangoostaskmanager PRIVATE ${_mangoos_includes})
+target_link_libraries(mangoostaskmanager PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network
+    KF6::Service
+)
+
+# The glass / input-mask component the apps instantiate as Native.ControlGlass.
 qt_add_qml_module(mangoostahoelauncher
     URI org.kde.mac.tahoe.launcher
     VERSION 1.0
     PLUGIN_TARGET mangoostahoelauncher
-    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/org/kde/mac/tahoe/launcher
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/org/kde/mac/tahoe/launcher
     SOURCES
         src/controlglass.cpp
         src/controlglass.h
 )
 
+target_include_directories(mangoostahoelauncher PRIVATE ${_mangoos_includes})
 target_link_libraries(mangoostahoelauncher PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick
-)
-
-# TasksModel is registered by hand because it is a QAbstractItemModel whose
-# enums the dock compares against (TaskManager.TasksModel.GroupApplications).
-qt_target_qml_sources(mangoostaskmanager)
-
-target_link_libraries(mangoostaskmanager PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network
-    KF6::Service
 )
 
 # A minimal org.kde.pipewire: PipeWireSourceItem exists so the dock's Loader
@@ -61,26 +74,18 @@ qt_add_qml_module(mangoospipewire
     URI org.kde.pipewire
     VERSION 1.0
     PLUGIN_TARGET mangoospipewire
-    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/org/kde/pipewire
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/org/kde/pipewire
     QML_FILES
         qml/PipeWireSourceItem.qml
 )
 
-include(GNUInstallDirs)
-set(QML_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/qt6/qml")
+target_link_libraries(mangoospipewire PRIVATE
+    Qt6::Core Qt6::Qml Qt6::Quick
+)
 
-install(TARGETS mangoostaskmanager
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/taskmanager")
-install(FILES "${CMAKE_BINARY_DIR}/org/kde/taskmanager/qmldir"
-              "${CMAKE_BINARY_DIR}/org/kde/taskmanager/mangoostaskmanager.qmltypes"
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/taskmanager")
-
-install(TARGETS mangoospipewire
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/pipewire")
-install(DIRECTORY "${CMAKE_BINARY_DIR}/org/kde/pipewire/"
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/pipewire")
-
-install(TARGETS mangoostahoelauncher
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/mac/tahoe/launcher")
-install(DIRECTORY "${CMAKE_BINARY_DIR}/org/kde/mac/tahoe/launcher/"
-        DESTINATION "${QML_INSTALL_DIR}/org/kde/mac/tahoe/launcher")
+# qt_add_qml_module puts the plugin .so, qmldir, .qmltypes and any .qml for
+# each module into its OUTPUT_DIRECTORY. Installing those directories wholesale
+# keeps every file that belongs to a module together, instead of naming each
+# generated artefact and breaking when Qt renames one.
+install(DIRECTORY "${CMAKE_BINARY_DIR}/qml/"
+        DESTINATION "${QML_INSTALL_DIR}")
