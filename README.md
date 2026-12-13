@@ -136,9 +136,9 @@ Output lands in `out/`.
 
 The Tahoe shell is **GPL-3.0**, and the Quickshell rewrite in `shell/` is a
 derivative of its QML — porting it to another toolkit does not change that.
-So this repo is GPL-3.0, every ported file keeps its
+So this repo is GPL-3.0 ([LICENSE](LICENSE)), every ported file keeps its
 `SPDX-License-Identifier` and its provenance header, and the credits below are
-not optional.
+not optional. [NOTICE](NOTICE) records which files came from where.
 
 - [macOS Tahoe Liquid KDE](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde)
   by Lester Cordero Murillo (GPL-3.0) — the visual identity, the plasmoid QML

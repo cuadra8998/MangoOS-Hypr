@@ -1,0 +1,65 @@
+MangoOS Hypr
+Copyright (C) 2026 cuadra8998
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+================================================================================
+Third-party works this project contains and derives from
+================================================================================
+
+MangoOS Hypr is GPL-3.0 because it must be: it is a derivative of two GPL-3.0
+works. Porting QML from Plasma to Quickshell, or reimplementing a component's
+API against a different compositor, produces a derivative work. The per-file
+SPDX-License-Identifier and provenance headers record which files came from
+where; do not remove them.
+
+--------------------------------------------------------------------------------
+macOS Tahoe Liquid KDE
+Copyright (C) Lester Cordero Murillo
+GPL-3.0-or-later
+https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde
+--------------------------------------------------------------------------------
+
+The visual identity of this desktop, and specifically:
+
+  * shell/ — the Quickshell menu bar, Control Center and Launchpad are ported
+    from Tahoe's plasmoids (org.kde.mac-tahoe-liquid-kde.controlcenter,
+    …globalmenu, …wifi, …bluetooth, …battery). shell/Theme.qml carries the
+    style tokens from its ControlStyle.js: the type scale, the control metrics,
+    the battery level colours and the Low Power yellow.
+
+  * taskmodel/src/controlglass.{h,cpp} — a reimplementation of Tahoe's
+    ControlGlass API (window / maskWindow / surfaces) against Hyprland.
+
+  * The icon, cursor, font, wallpaper, sound, Kvantum and GTK assets that
+    packages/mangoos-theme installs from Tahoe's src/offline, including the
+    Control Center glyph set.
+
+--------------------------------------------------------------------------------
+MangoOS
+Copyright (C) cuadra8998
+GPL-3.0-or-later
+https://github.com/cuadra8998/MangoOS
+--------------------------------------------------------------------------------
+
+  * The dock, Finder and System Settings applications, built unmodified from
+    that repository by packages/mangoos-{dock,finder,system-settings}.
+
+  * The Plymouth boot theme, the startup chime, the MangoOS logo and the
+    terminal branding, installed by packages/mangoos-theme.
+
+  * shell/Theme.qml's light/dark palette and its wash() and tint() helpers,
+    ported from MangoOS's apps/finder/qml/Ink.qml.
+
+================================================================================
+
+MangoOS Hypr is an unofficial fan project. It is not affiliated with or
+endorsed by Apple, the macOS Tahoe Liquid KDE project, Hyprland, Quickshell or
+Arch Linux. "macOS" and "Mac" are trademarks of Apple Inc.
