@@ -3,8 +3,8 @@
 # Turn Hyprland's blur off while a game runs, and back on afterwards.
 #
 # Wired up from gamemode's hooks (see /etc/gamemode.ini):
-#   start=/usr/local/bin/mangoos-gamemode-blur off
-#   end=/usr/local/bin/mangoos-gamemode-blur on
+#   start=/usr/bin/mangoos-gamemode-blur off
+#   end=/usr/bin/mangoos-gamemode-blur on
 #
 # Blur is the expensive part of the Liquid Glass look. A fullscreen game
 # already gets `noblur` from the window rules, but panels, popovers and any

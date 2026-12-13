@@ -33,34 +33,36 @@ backup=(
 source=()
 
 package() {
-    local root="$startdir/../../archiso/airootfs"
+    # These files live in session/ at the repo root, NOT in archiso/airootfs.
+    # Shipping them in both places made pacman refuse to populate the ISO's
+    # root ("exists in filesystem"), because the overlay had already written
+    # the very files this package owns.
+    local src="$startdir/../../session"
 
     # --- Per-user defaults ------------------------------------------------
-    install -d "$pkgdir/etc/skel/.config/hypr"
-    install -Dm644 "$root/etc/skel/.config/hypr/hyprland.conf" \
+    install -Dm644 "$src/hypr/hyprland.conf" \
         "$pkgdir/etc/skel/.config/hypr/hyprland.conf"
-    install -Dm644 "$root/etc/skel/.config/hypr/hyprlock.conf" \
+    install -Dm644 "$src/hypr/hyprlock.conf" \
         "$pkgdir/etc/skel/.config/hypr/hyprlock.conf"
-    install -Dm644 "$root/etc/skel/.config/hypr/hypridle.conf" \
+    install -Dm644 "$src/hypr/hypridle.conf" \
         "$pkgdir/etc/skel/.config/hypr/hypridle.conf"
-
-    install -Dm644 "$root/etc/skel/.config/hypr/hyprpaper.conf" \
+    install -Dm644 "$src/hypr/hyprpaper.conf" \
         "$pkgdir/etc/skel/.config/hypr/hyprpaper.conf"
-    install -Dm644 "$root/etc/skel/.config/qt6ct/qt6ct.conf" \
+    install -Dm644 "$src/qt6ct/qt6ct.conf" \
         "$pkgdir/etc/skel/.config/qt6ct/qt6ct.conf"
-    install -Dm644 "$root/etc/skel/.config/Kvantum/kvantum.kvconfig" \
+    install -Dm644 "$src/Kvantum/kvantum.kvconfig" \
         "$pkgdir/etc/skel/.config/Kvantum/kvantum.kvconfig"
-    install -Dm644 "$root/etc/skel/.config/gtk-3.0/settings.ini" \
+    install -Dm644 "$src/gtk-3.0/settings.ini" \
         "$pkgdir/etc/skel/.config/gtk-3.0/settings.ini"
 
     # --- The session SDDM offers -------------------------------------------
-    install -Dm644 "$root/usr/share/wayland-sessions/mangoos.desktop" \
+    install -Dm644 "$src/wayland-sessions/mangoos.desktop" \
         "$pkgdir/usr/share/wayland-sessions/mangoos.desktop"
-    install -Dm644 "$root/etc/sddm.conf.d/10-mangoos.conf" \
+    install -Dm644 "$src/sddm.conf.d/10-mangoos.conf" \
         "$pkgdir/etc/sddm.conf.d/10-mangoos.conf"
 
     # --- Gaming ------------------------------------------------------------
-    install -Dm755 "$root/usr/local/bin/mangoos-gamemode-blur" \
+    install -Dm755 "$src/bin/mangoos-gamemode-blur" \
         "$pkgdir/usr/bin/mangoos-gamemode-blur"
-    install -Dm644 "$root/etc/gamemode.ini" "$pkgdir/etc/gamemode.ini"
+    install -Dm644 "$src/gamemode.ini" "$pkgdir/etc/gamemode.ini"
 }

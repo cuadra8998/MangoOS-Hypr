@@ -13,8 +13,9 @@ roughly in the order worth doing.
    - The live user. `sysusers` + `tmpfiles` creating `liveuser` and seeding
      `/etc/skel` into its home is the least-tested part of the profile. If
      SDDM shows a login prompt with no users, that is this.
-   - Kvantum and GTK theme names. `archiso/airootfs/etc/skel/.config/Kvantum/kvantum.kvconfig`
-     says `MacTahoeLiquidDark` and the GTK config says `MacTahoe-Dark`. The
+   - Kvantum and GTK theme names. `session/Kvantum/kvantum.kvconfig`
+     says `MacTahoeLiquidDark` and `session/gtk-3.0/settings.ini` says
+     `MacTahoe-Dark`. The
      real directory names come from Tahoe's `src/offline/kvantum` and
      `src/offline/gtk`; check what `mangoos-theme` actually installed under
      `/usr/share/Kvantum` and `/usr/share/themes` and correct both files.

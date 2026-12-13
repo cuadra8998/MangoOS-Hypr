@@ -31,7 +31,8 @@ file_permissions=(
   ["/usr/local/bin/Installation_guide"]="0:0:755"
   ["/usr/local/bin/livecd-sound"]="0:0:755"
   ["/usr/local/bin/mangoos-install"]="0:0:755"
-  ["/usr/local/bin/mangoos-gamemode-blur"]="0:0:755"
+  # mangoos-gamemode-blur is not here: the mangoos-hypr-session package owns
+  # it, and installs it to /usr/bin already executable.
   # sudo refuses to read a sudoers file that is group- or world-writable, and
   # ignores one that is not mode 0440 — get this wrong and the live user
   # cannot run the installer at all.
